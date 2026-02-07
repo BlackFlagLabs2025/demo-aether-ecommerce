@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { categories } from "../../lib/mockProducts";
 
 interface CategoryStripProps {
@@ -90,11 +90,6 @@ export function CategoryStrip({
         </svg>
       </button>
 
-      <style jsx>{`
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-        }
-      `}</style>
     </div>
   );
 }

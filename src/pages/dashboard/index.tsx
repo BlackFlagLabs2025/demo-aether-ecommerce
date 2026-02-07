@@ -1,4 +1,3 @@
-import React from "react";
 import { AdminLayout } from "../../components/dashboard/AdminLayout";
 import { Card, CardHeader, CardContent } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";

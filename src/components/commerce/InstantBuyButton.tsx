@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Product } from "../../lib/mockProducts";
 import { instantBuy, CheckoutState } from "../../lib/instantCheckout";
 import { Button } from "../ui/Button";
@@ -11,7 +11,6 @@ interface InstantBuyButtonProps {
 }
 
 export function InstantBuyButton({ product, quantity = 1 }: InstantBuyButtonProps) {
-  const [isProcessing, setIsProcessing] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [checkoutState, setCheckoutState] = useState<CheckoutState>("idle");
   const [orderId, setOrderId] = useState<string>();
@@ -21,7 +20,6 @@ export function InstantBuyButton({ product, quantity = 1 }: InstantBuyButtonProp
     if (!product.inStock) return;
 
     setShowModal(true);
-    setIsProcessing(true);
     setCheckoutState("calculating");
 
     await new Promise((resolve) => setTimeout(resolve, 300));
@@ -32,7 +30,6 @@ export function InstantBuyButton({ product, quantity = 1 }: InstantBuyButtonProp
     setCheckoutState(result.state);
     setOrderId(result.orderId);
     setTotal(result.total);
-    setIsProcessing(false);
   };
 
   const handleClose = () => {

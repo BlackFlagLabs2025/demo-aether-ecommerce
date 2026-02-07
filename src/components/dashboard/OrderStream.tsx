@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { simulateOrderStream, Order, stopOrderStream } from "../../lib/commerceEngine";
 import { formatPrice } from "../../lib/pricingLogic";
 import { Badge } from "../ui/Badge";

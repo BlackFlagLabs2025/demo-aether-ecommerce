@@ -24,7 +24,7 @@ export interface Order {
 
 let cart: CartItem[] = [];
 let orderHistory: Order[] = [];
-let orderStreamInterval: NodeJS.Timeout | null = null;
+let orderStreamInterval: ReturnType<typeof setInterval> | null = null;
 
 export function addToCart(product: Product, quantity: number = 1): Cart {
   const existingItem = cart.find((item) => item.product.id === product.id);

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { HeroShowcase } from "../components/storefront/HeroShowcase";
 import { ProductGrid } from "../components/storefront/ProductGrid";
 import { CategoryStrip } from "../components/storefront/CategoryStrip";
@@ -7,7 +7,7 @@ import { CheckoutPanel } from "../components/commerce/CheckoutPanel";
 import { SearchBar } from "../components/search/SearchBar";
 import { SearchOverlay } from "../components/search/SearchOverlay";
 import { PredictiveResults } from "../components/search/PredictiveResults";
-import { getProductsByCategory, mockProducts } from "../lib/mockProducts";
+import { getProductsByCategory } from "../lib/mockProducts";
 import { addToCart, getCartItemCount, clearCart } from "../lib/commerceEngine";
 import { Button } from "../components/ui/Button";
 

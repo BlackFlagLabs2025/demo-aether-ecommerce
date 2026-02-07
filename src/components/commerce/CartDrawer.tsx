@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { getCart, updateCartItemQuantity, removeFromCart } from "../../lib/commerceEngine";
 import { formatPrice } from "../../lib/pricingLogic";
 import { Button } from "../ui/Button";
-import { Badge } from "../ui/Badge";
 
 interface CartDrawerProps {
   isOpen: boolean;

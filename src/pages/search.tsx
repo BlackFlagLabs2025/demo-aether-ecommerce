@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { SearchBar } from "../components/search/SearchBar";
 import { PredictiveResults } from "../components/search/PredictiveResults";
 import { Button } from "../components/ui/Button";

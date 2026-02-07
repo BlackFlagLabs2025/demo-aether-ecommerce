@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { mockProducts } from "../../lib/mockProducts";
 import { getPriceBreakdown, formatPrice } from "../../lib/pricingLogic";
 import { Card, CardHeader, CardContent } from "../ui/Card";

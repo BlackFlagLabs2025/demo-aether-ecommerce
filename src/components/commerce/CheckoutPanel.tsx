@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { checkout, getCart } from "../../lib/commerceEngine";
 import { validateCheckout } from "../../lib/instantCheckout";
 import { formatPrice } from "../../lib/pricingLogic";
