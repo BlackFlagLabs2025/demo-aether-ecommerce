@@ -4,6 +4,7 @@ import { instantBuy, CheckoutState } from "../../lib/instantCheckout";
 import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
 import { formatPrice } from "../../lib/pricingLogic";
+import { useToast } from "../ui/Toast";
 
 interface InstantBuyButtonProps {
   product: Product;
@@ -15,9 +16,13 @@ export function InstantBuyButton({ product, quantity = 1 }: InstantBuyButtonProp
   const [checkoutState, setCheckoutState] = useState<CheckoutState>("idle");
   const [orderId, setOrderId] = useState<string>();
   const [total, setTotal] = useState<number>();
+  const { addToast } = useToast();
 
   const handleInstantBuy = async () => {
-    if (!product.inStock) return;
+    if (!product.inStock) {
+      addToast("This product is currently out of stock", "warning");
+      return;
+    }
 
     setShowModal(true);
     setCheckoutState("calculating");
@@ -30,6 +35,12 @@ export function InstantBuyButton({ product, quantity = 1 }: InstantBuyButtonProp
     setCheckoutState(result.state);
     setOrderId(result.orderId);
     setTotal(result.total);
+
+    if (result.state === "success") {
+      addToast(`Order ${result.orderId} completed successfully!`, "success");
+    } else if (result.state === "failed") {
+      addToast("Payment processing failed. Please try again.", "error");
+    }
   };
 
   const handleClose = () => {

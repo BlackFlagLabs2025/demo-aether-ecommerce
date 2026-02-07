@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { getCart, updateCartItemQuantity, removeFromCart } from "../../lib/commerceEngine";
+import { getCart, updateCartItemQuantity, removeFromCart, subscribeToCart, getCartItem } from "../../lib/commerceEngine";
 import { formatPrice } from "../../lib/pricingLogic";
 import { Button } from "../ui/Button";
+import { useToast } from "../ui/Toast";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -11,7 +12,17 @@ interface CartDrawerProps {
 
 export function CartDrawer({ isOpen, onClose, onCheckout }: CartDrawerProps) {
   const [cart, setCart] = useState(getCart());
+  const { addToast } = useToast();
 
+  // Subscribe to cart changes
+  useEffect(() => {
+    const unsubscribe = subscribeToCart((updatedCart) => {
+      setCart(updatedCart);
+    });
+    return unsubscribe;
+  }, []);
+
+  // Also refresh when opened
   useEffect(() => {
     if (isOpen) {
       setCart(getCart());
@@ -24,8 +35,11 @@ export function CartDrawer({ isOpen, onClose, onCheckout }: CartDrawerProps) {
   };
 
   const handleRemove = (productId: string) => {
+    const item = getCartItem(productId);
+    const productName = item?.product.name || "Item";
     const updatedCart = removeFromCart(productId);
     setCart(updatedCart);
+    addToast(`${productName} removed from cart`, "info");
   };
 
   const savings = cart.subtotal - cart.total;

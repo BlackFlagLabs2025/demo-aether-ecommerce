@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { HeroShowcase } from "../components/storefront/HeroShowcase";
 import { ProductGrid } from "../components/storefront/ProductGrid";
 import { CategoryStrip } from "../components/storefront/CategoryStrip";
@@ -7,31 +8,48 @@ import { CheckoutPanel } from "../components/commerce/CheckoutPanel";
 import { SearchBar } from "../components/search/SearchBar";
 import { SearchOverlay } from "../components/search/SearchOverlay";
 import { PredictiveResults } from "../components/search/PredictiveResults";
-import { getProductsByCategory } from "../lib/mockProducts";
-import { addToCart, getCartItemCount, clearCart } from "../lib/commerceEngine";
+import { getProductsByCategory, Product } from "../lib/mockProducts";
+import { addToCart, getCartItemCount, clearCart, subscribeToCart } from "../lib/commerceEngine";
 import { Button } from "../components/ui/Button";
+import { useToast } from "../components/ui/Toast";
 
 export default function HomePage() {
+  const navigate = useNavigate();
+  const { addToast } = useToast();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [cartCount, setCartCount] = useState(0);
+  const [cartCount, setCartCount] = useState(getCartItemCount());
+  const productsSectionRef = useRef<HTMLElement>(null);
 
   const products = getProductsByCategory(selectedCategory);
 
-  const handleQuickAdd = (product: any) => {
+  // Subscribe to cart changes
+  useEffect(() => {
+    const unsubscribe = subscribeToCart((cart) => {
+      setCartCount(cart.itemCount);
+    });
+    return unsubscribe;
+  }, []);
+
+  const handleQuickAdd = (product: Product) => {
+    if (!product.inStock) {
+      addToast("This product is currently out of stock", "warning");
+      return;
+    }
     addToCart(product, 1);
-    setCartCount(getCartItemCount());
+    addToast(`${product.name} added to cart`, "success");
   };
 
-  const handleProductClick = (product: any) => {
-    window.location.href = `/product/${product.id}`;
+  const handleProductClick = (product: Product) => {
+    navigate(`/product/${product.id}`);
   };
 
   const handleSearchProductClick = (productId: string) => {
-    window.location.href = `/product/${productId}`;
+    setIsSearchOpen(false);
+    navigate(`/product/${productId}`);
   };
 
   const handleCheckout = () => {
@@ -41,9 +59,12 @@ export default function HomePage() {
 
   const handleCheckoutSuccess = (orderId: string) => {
     clearCart();
-    setCartCount(0);
     setIsCheckoutOpen(false);
-    alert(`Order ${orderId} completed successfully!`);
+    addToast(`Order ${orderId} completed successfully!`, "success");
+  };
+
+  const scrollToProducts = () => {
+    productsSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -54,12 +75,14 @@ export default function HomePage() {
         <header className="sticky top-0 z-30 bg-black/80 backdrop-blur-xl border-b border-cyan-500/30">
           <div className="container mx-auto px-6 py-4">
             <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400">
-                  AETHER
-                </h1>
-                <p className="text-xs text-zinc-500 mt-0.5">Commerce Engine</p>
-              </div>
+              <Link to="/">
+                <div>
+                  <h1 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400">
+                    AETHER
+                  </h1>
+                  <p className="text-xs text-zinc-500 mt-0.5">Commerce Engine</p>
+                </div>
+              </Link>
 
               <div className="flex-1 max-w-xl mx-8">
                 <SearchBar
@@ -69,7 +92,7 @@ export default function HomePage() {
               </div>
 
               <div className="flex items-center gap-4">
-                <a href="/dashboard">
+                <Link to="/dashboard">
                   <Button variant="ghost" size="sm">
                     <svg
                       className="w-5 h-5"
@@ -86,7 +109,7 @@ export default function HomePage() {
                     </svg>
                     Dashboard
                   </Button>
-                </a>
+                </Link>
 
                 <button
                   onClick={() => setIsCartOpen(true)}
@@ -117,7 +140,7 @@ export default function HomePage() {
         </header>
 
         <main className="container mx-auto px-6 py-12 space-y-12">
-          <HeroShowcase />
+          <HeroShowcase onScrollToProducts={scrollToProducts} />
 
           <section>
             <div className="mb-8">
@@ -134,7 +157,7 @@ export default function HomePage() {
             />
           </section>
 
-          <section>
+          <section ref={productsSectionRef} id="products-section">
             <div className="mb-8 flex items-center justify-between">
               <div>
                 <h2 className="text-3xl font-bold text-white mb-2">
@@ -163,9 +186,11 @@ export default function HomePage() {
           <div className="container mx-auto px-6 py-12">
             <div className="grid md:grid-cols-4 gap-8">
               <div>
-                <h3 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400 mb-4">
-                  AETHER
-                </h3>
+                <Link to="/">
+                  <h3 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400 mb-4">
+                    AETHER
+                  </h3>
+                </Link>
                 <p className="text-sm text-zinc-400">
                   Commerce, engineered for the future.
                 </p>
@@ -173,28 +198,82 @@ export default function HomePage() {
               <div>
                 <h4 className="font-bold text-white mb-4">Shop</h4>
                 <ul className="space-y-2 text-sm text-zinc-400">
-                  <li>All Products</li>
-                  <li>Trending</li>
-                  <li>New Arrivals</li>
-                  <li>Categories</li>
+                  <li>
+                    <button
+                      onClick={scrollToProducts}
+                      className="hover:text-cyan-400 transition-colors"
+                    >
+                      All Products
+                    </button>
+                  </li>
+                  <li>
+                    <Link to="/search?tag=trending" className="hover:text-cyan-400 transition-colors">
+                      Trending
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/search?tag=new" className="hover:text-cyan-400 transition-colors">
+                      New Arrivals
+                    </Link>
+                  </li>
+                  <li>
+                    <button
+                      onClick={scrollToProducts}
+                      className="hover:text-cyan-400 transition-colors"
+                    >
+                      Categories
+                    </button>
+                  </li>
                 </ul>
               </div>
               <div>
                 <h4 className="font-bold text-white mb-4">Support</h4>
                 <ul className="space-y-2 text-sm text-zinc-400">
-                  <li>Help Center</li>
-                  <li>Shipping Info</li>
-                  <li>Returns</li>
-                  <li>Contact</li>
+                  <li>
+                    <Link to="/help" className="hover:text-cyan-400 transition-colors">
+                      Help Center
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/shipping" className="hover:text-cyan-400 transition-colors">
+                      Shipping Info
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/returns" className="hover:text-cyan-400 transition-colors">
+                      Returns
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/contact" className="hover:text-cyan-400 transition-colors">
+                      Contact
+                    </Link>
+                  </li>
                 </ul>
               </div>
               <div>
                 <h4 className="font-bold text-white mb-4">Company</h4>
                 <ul className="space-y-2 text-sm text-zinc-400">
-                  <li>About</li>
-                  <li>Careers</li>
-                  <li>Privacy</li>
-                  <li>Terms</li>
+                  <li>
+                    <Link to="/about" className="hover:text-cyan-400 transition-colors">
+                      About
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/careers" className="hover:text-cyan-400 transition-colors">
+                      Careers
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/privacy" className="hover:text-cyan-400 transition-colors">
+                      Privacy
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/terms" className="hover:text-cyan-400 transition-colors">
+                      Terms
+                    </Link>
+                  </li>
                 </ul>
               </div>
             </div>

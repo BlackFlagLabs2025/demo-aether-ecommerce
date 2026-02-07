@@ -4,6 +4,7 @@ import { validateCheckout } from "../../lib/instantCheckout";
 import { formatPrice } from "../../lib/pricingLogic";
 import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
+import { useToast } from "../ui/Toast";
 
 interface CheckoutPanelProps {
   isOpen: boolean;
@@ -17,6 +18,7 @@ export function CheckoutPanel({ isOpen, onClose, onSuccess }: CheckoutPanelProps
   >("idle");
   const [orderId, setOrderId] = useState<string>();
   const [error, setError] = useState<string>();
+  const { addToast } = useToast();
 
   const cart = getCart();
 
@@ -27,7 +29,9 @@ export function CheckoutPanel({ isOpen, onClose, onSuccess }: CheckoutPanelProps
     const validation = validateCheckout();
     if (!validation.valid) {
       setState("failed");
-      setError(validation.errors.join(", "));
+      const errorMsg = validation.errors.join(", ");
+      setError(errorMsg);
+      addToast(errorMsg, "error");
       return;
     }
 
@@ -46,11 +50,15 @@ export function CheckoutPanel({ isOpen, onClose, onSuccess }: CheckoutPanelProps
         }, 2000);
       } else if (order.status === "failed") {
         setState("failed");
-        setError("Payment processing failed. Please try again.");
+        const errorMsg = "Payment processing failed. Please try again.";
+        setError(errorMsg);
+        addToast(errorMsg, "error");
       }
     } catch (err) {
       setState("failed");
-      setError("An unexpected error occurred during checkout.");
+      const errorMsg = "An unexpected error occurred during checkout.";
+      setError(errorMsg);
+      addToast(errorMsg, "error");
     }
   };
 
